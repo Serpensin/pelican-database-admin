@@ -15,7 +15,7 @@ php-syntax:
   stage: test
   script:
     - find . -name '*.php' -print0 | xargs -0 -n1 php -l
-    - php -r "json_decode(file_get_contents('plugin.json'), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents('update.json'), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents('adminer-vendor.json'), true, 512, JSON_THROW_ON_ERROR);"
+    - php -r '$plugin = json_decode(file_get_contents("plugin.json"), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents("update.json"), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents("adminer-vendor.json"), true, 512, JSON_THROW_ON_ERROR); $expected = "https://hub.pelican.dev/plugins/" . $plugin["id"] . "/update.json"; if (($plugin["update_url"] ?? null) !== $expected) { throw new RuntimeException("plugin.json update_url must use Pelican Hub"); }'
 
 vendor-adminer-verify:
   image: alpine:3.20
