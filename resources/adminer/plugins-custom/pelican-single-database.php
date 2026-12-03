@@ -41,6 +41,18 @@ class PelicanSingleDatabaseAdminer extends Adminer\Plugin
     public function head($dark = null)
     {
         echo "<style>#lang{display:none!important}</style>\n";
+        $closeTab = json_encode(trans('serpensin-database-admin::strings.close_tab'), JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+        echo '<script ' . Adminer\nonce() . '>' . <<<JS
+            document.addEventListener('DOMContentLoaded', () => {
+                const button = document.querySelector('input#logout[type="submit"][name="logout"]');
+                if (!button) return;
+
+                button.type = 'button';
+                button.removeAttribute('name');
+                button.value = $closeTab;
+                button.addEventListener('click', () => window.close());
+            }, { once: true });
+            JS . "</script>\n";
     }
 
     public function loginForm()
