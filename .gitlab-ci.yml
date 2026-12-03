@@ -15,6 +15,7 @@ php-syntax:
   stage: test
   script:
     - find . -name '*.php' -print0 | xargs -0 -n1 php -l
+    - php scripts/test_connection_failure_limiter.php
     - php -r '$plugin = json_decode(file_get_contents("plugin.json"), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents("update.json"), true, 512, JSON_THROW_ON_ERROR); json_decode(file_get_contents("adminer-vendor.json"), true, 512, JSON_THROW_ON_ERROR); $expected = "https://hub.pelican.dev/plugins/" . $plugin["id"] . "/update.json"; if (($plugin["update_url"] ?? null) !== $expected) { throw new RuntimeException("plugin.json update_url must use Pelican Hub"); }'
 
 vendor-adminer-verify:
@@ -25,6 +26,15 @@ vendor-adminer-verify:
   script:
     - python3 scripts/vendor_adminer.py verify --target resources/adminer
     - find resources/adminer -name '*.php' -print0 | xargs -0 -n1 php -l
+
+hub-policy-preflight:
+  image: alpine:3.20
+  stage: test
+  before_script:
+    - apk add --no-cache git python3
+  script:
+    - python3 scripts/test_check_hub_policy.py
+    - python3 scripts/check_hub_policy.py
 
 create-release-tag:
   image: alpine:3.20

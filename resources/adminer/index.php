@@ -1,6 +1,7 @@
 <?php
 
 use Serpensin\DatabaseAdmin\Support\AdminerContext;
+use Serpensin\DatabaseAdmin\Support\ConnectionFailureLimiter;
 
 $context = $GLOBALS['SERPENSIN_DATABASE_ADMIN_CONTEXT'] ?? null;
 
@@ -42,12 +43,18 @@ $adminerLanguage = static function (): string {
 $_COOKIE['adminer_lang'] = $adminerLanguage();
 $_SESSION['lang'] = $_COOKIE['adminer_lang'];
 
+function pelican_adminer_connection_failures(): ConnectionFailureLimiter
+{
+    return $GLOBALS['SERPENSIN_DATABASE_ADMIN_CONTEXT']->connectionFailures;
+}
+
 function adminer_object() {
     include_once __DIR__ . '/plugins/timeout.php';
     include_once __DIR__ . '/plugins/tables-filter.php';
     include_once __DIR__ . '/plugins/table-structure.php';
     include_once __DIR__ . '/plugins/edit-textarea.php';
     include_once __DIR__ . '/plugins/dump-date.php';
+    include_once __DIR__ . '/plugins/before-unload.php';
     include_once __DIR__ . '/plugins/version-noverify.php';
     include_once __DIR__ . '/plugins-custom/pelican-single-database.php';
 
@@ -60,7 +67,7 @@ function adminer_object() {
         new AdminerTableStructure(),
         new AdminerEditTextarea(),
         new AdminerDumpDate(),
-
+        new AdminerBeforeUnload(),
         new AdminerVersionNoverify(),
     ]);
 }

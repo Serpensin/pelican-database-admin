@@ -20,7 +20,7 @@ Changing these values requires the normal Panel configuration-cache/PHP-FPM refr
 
 PelicanHub ingests the repository directly. Required Adminer source and enabled Adminer plugins are therefore committed under `resources/adminer/`; no GitLab Release or Package Registry artifact is published.
 
-`plugin.json.update_url` uses the committed `update.json` on the default branch. Each download URL points to GitLab's generated ZIP archive for an immutable `vX.Y.Z` tag.
+`plugin.json.update_url` points to the PelicanHub feed. The committed `update.json` describes GitLab's generated source ZIP for each immutable `vX.Y.Z` tag; a GitLab tag does not grant PelicanHub approval.
 
 ## Version publishing
 
@@ -40,7 +40,9 @@ A version that was never published must not be added to the history: its tag arc
 
 ## Vendored Adminer
 
-Adminer and each enabled upstream plugin are declared in `adminer-vendor.json` with a versioned URL and SHA-256 checksum. Do not patch bundled upstream files.
+Adminer and each enabled upstream plugin are declared in `adminer-vendor.json` with a versioned URL and SHA-256 checksum. Adminer 6.3.1 uses the official MySQL-only asset as input. The vendoring script verifies its `upstream_sha256`, applies `scripts/adminer_pelican_build.py`, and verifies the generated `sha256` separately. Do not edit the generated PHP by hand. Revalidate the transform against each new upstream version; multi-table CSV is rejected because TAR previously packaged the individual files.
+
+Pelican supplies connection credentials after authenticating the user and checking database permissions. The build removes Adminer's native login and remember-me paths, not its `adminer_key` session encryption. The plugin counts failed database connections per Panel user and database in Pelican's cache. The first failure starts a 30-minute window; after 30 failures, subsequent requests receive HTTP 429 until the window expires. Use a persistent cache store with atomic locks, shared across Panel instances when applicable.
 
 To update Adminer or the enabled plugin set:
 
@@ -64,10 +66,14 @@ Adminer 6.1.1 no longer provides `pretty-json-column.php`; it must not be declar
 python3 -m json.tool plugin.json >/dev/null
 python3 -m json.tool update.json >/dev/null
 python3 -m json.tool adminer-vendor.json >/dev/null
-python3 scripts/vendor_adminer.py fetch --target /tmp/Yoshi-Temp/pelican-database-admin-vendor-verify
+python3 scripts/vendor_adminer.py verify --target resources/adminer
+python3 scripts/test_check_hub_policy.py
+python3 scripts/check_hub_policy.py
 python3 scripts/ci_create_release_tag.py --dry-run
 docker run --rm -v "$PWD":/work:ro -w /work php:8.3-cli sh -c \
   'find . -name "*.php" -print0 | xargs -0 -n1 php -l'
 ```
 
-CI repeats the PHP syntax and byte-for-byte vendor verification.
+CI checks PHP syntax, failure-limiter behavior, reproducible vendor output and the known PelicanHub operation restrictions. The preflight deliberately checks raw PHP text, including SQL strings, because the Hub reported such a match. It must block on known findings even if older accepted versions have the same findings. A passing preflight is not Hub approval.
+
+For each release, verify that the bundled Adminer bytes match the pinned build output and the GitLab tag archive. After acceptance, compare the stable PelicanHub package against the same bytes and verify that the feed advertises the intended version. Do not rewrite published tags or claim Hub acceptance based on a local check.

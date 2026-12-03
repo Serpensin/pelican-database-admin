@@ -8,7 +8,9 @@ use App\Models\Database;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cache;
 use Serpensin\DatabaseAdmin\Support\AdminerContext;
+use Serpensin\DatabaseAdmin\Support\ConnectionFailureLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminerController extends Controller
@@ -21,8 +23,9 @@ class AdminerController extends Controller
         $server = Filament::getTenant() ?: $database->server;
 
         abort_unless($server && $database->server_id === $server->id, 404);
-        abort_unless(user()?->can(SubuserPermission::DatabaseRead, $server), 403, trans('serpensin-database-admin::strings.not_allowed'));
-        abort_unless(user()?->can(SubuserPermission::DatabaseViewPassword, $server), 403, trans('serpensin-database-admin::strings.not_allowed'));
+        $user = user();
+        abort_unless($user?->can(SubuserPermission::DatabaseRead, $server), 403, trans('serpensin-database-admin::strings.not_allowed'));
+        abort_unless($user?->can(SubuserPermission::DatabaseViewPassword, $server), 403, trans('serpensin-database-admin::strings.not_allowed'));
 
         $context = new AdminerContext(
             server: $database->host->host . ':' . $database->host->port,
@@ -30,6 +33,7 @@ class AdminerController extends Controller
             username: $database->username,
             password: $database->password,
             backUrl: DatabaseResource::getUrl(panel: 'server', tenant: $server),
+            connectionFailures: new ConnectionFailureLimiter(Cache::store(), (string) $user->getAuthIdentifier(), (string) $database->getKey()),
             queryTimeoutSeconds: (int) config('serpensin-database-admin.query_timeout_seconds', 15),
             allowExport: (bool) config('serpensin-database-admin.allow_export', true),
             allowImport: (bool) config('serpensin-database-admin.allow_import', true),

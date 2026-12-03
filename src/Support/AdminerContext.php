@@ -10,6 +10,7 @@ final class AdminerContext
         public readonly string $username,
         public readonly string $password,
         public readonly string $backUrl,
+        public readonly ConnectionFailureLimiter $connectionFailures,
         public readonly int $queryTimeoutSeconds = 15,
         public readonly bool $allowExport = true,
         public readonly bool $allowImport = true,

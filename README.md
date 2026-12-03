@@ -7,9 +7,10 @@ Pelican Panel plugin that adds a database edit button to the server `Databases` 
 - Adds an icon button next to Pelican's database view action.
 - Uses the database credentials already stored by Pelican.
 - No public free-form Adminer login form.
+- Failed database connections are rate-limited per Panel user and database through Pelican's cache. The cache store must persist across requests and support atomic locks.
 - Restricts Adminer to the selected database through an Adminer plugin.
-- Uses [Adminer](https://www.adminer.org/) 6.1.1 for database management.
-- Active Adminer plugins: query timeout, table filter, improved table structure, textarea editing, dated exports, and disabled version checks.
+- Uses the MySQL/MariaDB build of [Adminer](https://www.adminer.org/) 6.3.1 for database management. TAR export is disabled; use SQL for multi-table exports.
+- Active Adminer plugins: query timeout, table filter, improved table structure, textarea editing, dated exports, a warning before leaving a form with unsaved changes, and disabled version checks.
 - Imports are enabled by default.
 
 ## Security model

@@ -1,44 +1,51 @@
 {
-  "adminer_version": "6.1.1",
+  "adminer_version": "6.3.1",
   "files": [
     {
       "path": "LICENSE",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/LICENSE",
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/LICENSE",
       "sha256": "8e2912d3c57cc01c55e2fb7d563a36c0ccada7f9c658e14bb1c2b50b15aa893d"
     },
     {
       "path": "adminer.php",
-      "url": "https://github.com/vrana/adminer/releases/download/v6.1.1/adminer-6.1.1.php",
-      "sha256": "49c4d400994ef74bbb1b1b4d06c05445c1ba49ba3766b9092dce157750e09303"
+      "url": "https://github.com/vrana/adminer/releases/download/v6.3.1/adminer-6.3.1-mysql.php",
+      "upstream_sha256": "97fdb49c3e941636fe4b0559b2b042de3ac105dff0daafec3c255cd6bd81d4b6",
+      "build": "mysql-pelican",
+      "sha256": "d4a90c54cf1e32d5d9c7ead99b575fa5c9c36cc0e2b1faa8c7f5f2633bdd1626"
     },
     {
       "path": "plugins/timeout.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/timeout.php",
-      "sha256": "3a6267e1ce9f29f52c4359b7949aaddd743b290dedbeb49cff25079bb94de0b9"
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/timeout.php",
+      "sha256": "178a240da50ecd7c18d447fae600f4cbea549d3c2fc5fff003f2d647efdd1192"
     },
     {
       "path": "plugins/tables-filter.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/tables-filter.php",
-      "sha256": "22aabbf8a04bff0d486a231e68962a67088733963b59798a3140a029cddd9c53"
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/tables-filter.php",
+      "sha256": "9827a282f43cf62b3a870ed47f3e2525483e840ccf770432133416092e7468d1"
     },
     {
       "path": "plugins/table-structure.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/table-structure.php",
-      "sha256": "c23577aa9df605c65dc722968500781cd6059108d79ad15347f1aed16995b671"
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/table-structure.php",
+      "sha256": "6132baa5774174a05e7e97a4c5abea163bfeca13383b4220bad5de5b8cc84b1d"
     },
     {
       "path": "plugins/edit-textarea.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/edit-textarea.php",
-      "sha256": "605c31b8309a355145925811349e26b055f9582eeba54e5b31acdaf5c3d26988"
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/edit-textarea.php",
+      "sha256": "51f7261558966fa27ccc6e4d357501a9e3768581f505f30f4b178f6a89a2b758"
     },
     {
       "path": "plugins/dump-date.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/dump-date.php",
-      "sha256": "6e331bcc0cf28cb3304d4c730f623be71f72b107415f7fb8a1bd5f96889c0daa"
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/dump-date.php",
+      "sha256": "334c37405bbe8c2baa8747b6a852bb2cbed6db2b080da8949c46ede5b580f04f"
+    },
+    {
+      "path": "plugins/before-unload.php",
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/before-unload.php",
+      "sha256": "5eaaba90efebb2ff8ff64f1d3890d13c5ebb75d8f52265ac5d89886357222819"
     },
     {
       "path": "plugins/version-noverify.php",
-      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.1.1/plugins/version-noverify.php",
+      "url": "https://raw.githubusercontent.com/vrana/adminer/v6.3.1/plugins/version-noverify.php",
       "sha256": "f45d76681f866c4ed7e6f363e35251d3fb27c689ff41cc950abedd53269adc8f"
     }
   ]

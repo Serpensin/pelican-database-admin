@@ -7,6 +7,8 @@ import json
 import urllib.request
 from pathlib import Path
 
+from adminer_pelican_build import build as build_for_pelican
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = ROOT / 'adminer-vendor.json'
 USER_AGENT = 'pelican-database-admin-build/1.0'
@@ -20,6 +22,19 @@ def download(url: str) -> bytes:
 
 def load_manifest(path: Path) -> dict:
     return json.loads(path.read_text())
+
+
+def build_entry(entry: dict) -> bytes:
+    data = download(entry['url'])
+    mode = entry.get('build')
+    if mode is None:
+        return data
+    if mode != 'mysql-pelican' or entry['path'] != 'adminer.php':
+        raise SystemExit(f'Unsupported Adminer build for {entry["path"]}: {mode}')
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != entry.get('upstream_sha256'):
+        raise SystemExit(f'{entry["path"]}: upstream checksum mismatch ({actual})')
+    return build_for_pelican(data)
 
 
 def vendor_entries(manifest_path: Path) -> list[tuple[dict, Path]]:
@@ -39,9 +54,9 @@ def vendor_entries(manifest_path: Path) -> list[tuple[dict, Path]]:
 
 
 def fetch(manifest_path: Path, target: Path, *, update_lock: bool = False) -> int:
-    changed = False
+    updated_hashes = {}
     for entry, rel in vendor_entries(manifest_path):
-        data = download(entry['url'])
+        data = build_entry(entry)
         sha256 = hashlib.sha256(data).hexdigest()
         expected = entry.get('sha256')
 
@@ -52,18 +67,18 @@ def fetch(manifest_path: Path, target: Path, *, update_lock: bool = False) -> in
             )
 
         if update_lock and expected != sha256:
-            entry['sha256'] = sha256
-            changed = True
+            updated_hashes[entry['path']] = sha256
 
         out = target / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
         print(f'fetched {entry["path"]} {sha256}')
 
-    if update_lock and changed:
+    if updated_hashes:
         manifest = load_manifest(manifest_path)
-        for entry, _ in vendor_entries(manifest_path):
-            entry['sha256'] = hashlib.sha256(download(entry['url'])).hexdigest()
+        for entry in manifest['files']:
+            if entry['path'] in updated_hashes:
+                entry['sha256'] = updated_hashes[entry['path']]
         manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
         print(f'updated {manifest_path}')
 
@@ -81,10 +96,10 @@ def verify(manifest_path: Path, target: Path) -> int:
             failures.append(f'{rel}: missing sha256 in {manifest_path}')
             continue
 
-        data = download(entry['url'])
-        source_hash = hashlib.sha256(data).hexdigest()
-        if source_hash != expected:
-            failures.append(f'{rel}: upstream hash {source_hash} does not match pinned {expected}')
+        data = build_entry(entry)
+        build_hash = hashlib.sha256(data).hexdigest()
+        if build_hash != expected:
+            failures.append(f'{rel}: reproducible output hash {build_hash} does not match pinned {expected}')
             continue
 
         target_file = target / rel
