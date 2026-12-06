@@ -31,10 +31,14 @@
     "1.0.8": {
       "version": "1.0.8",
       "download_url": "https://gitlab.com/Serpensin/pelican-database-admin/-/archive/v1.0.8/pelican-database-admin-v1.0.8.zip"
+    },
+    "1.0.9": {
+      "version": "1.0.9",
+      "download_url": "https://gitlab.com/Serpensin/pelican-database-admin/-/archive/v1.0.9/pelican-database-admin-v1.0.9.zip"
     }
   },
   "*": {
-    "version": "1.0.8",
-    "download_url": "https://gitlab.com/Serpensin/pelican-database-admin/-/archive/v1.0.8/pelican-database-admin-v1.0.8.zip"
+    "version": "1.0.9",
+    "download_url": "https://gitlab.com/Serpensin/pelican-database-admin/-/archive/v1.0.9/pelican-database-admin-v1.0.9.zip"
   }
 }
